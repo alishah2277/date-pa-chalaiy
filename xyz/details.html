@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choose the Details</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="petals"></div>
+
+<main>
+  <section class="page">
+    <p class="eyebrow">Your Call, Entirely</p>
+    <h1>Where, and<br>when, shall we?</h1>
+    <p class="lede">Pick whatever feels right &mdash; I'll be there before you are.</p>
+
+    <form class="card" id="detailsForm" style="margin-top:2.6rem;" novalidate>
+      <div class="field">
+        <label for="date">Date</label>
+        <input type="date" id="date" name="date" required>
+      </div>
+      <div class="field">
+        <label for="time">Time</label>
+        <input type="time" id="time" name="time" required>
+      </div>
+      <div class="field">
+        <label for="venue">Venue</label>
+        <input type="text" id="venue" name="venue" placeholder="Wherever you'd like to go" required>
+      </div>
+      <div class="field">
+        <label for="note">A Note Back <span style="opacity:0.6; text-transform:none; letter-spacing:0;">(optional)</span></label>
+        <input type="text" id="note" name="note" placeholder="Anything you want him to know">
+      </div>
+
+      <p class="error" id="formError"></p>
+
+      <div style="margin-top:1.6rem;">
+        <button type="submit" class="btn btn-primary">Seal My Answer</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="site">Page four of four</footer>
+
+<script src="petals.js"></script>
+<script>
+  document.getElementById('detailsForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    const venue = document.getElementById('venue').value.trim();
+    const note = document.getElementById('note').value.trim();
+    const errorEl = document.getElementById('formError');
+
+    if(!date || !time || !venue){
+      errorEl.textContent = 'Just the date, time, and venue, love — take your pick.';
+      return;
+    }
+
+    const params = new URLSearchParams({ date, time, venue, note });
+    window.location.href = 'card.html?' + params.toString();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Card</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #cardCanvas{
+    width:min(100%, 380px); height:auto;
+    border-radius:6px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    margin-top:2.4rem;
+  }
+  .actions{ margin-top:2.2rem; display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; }
+  .share-note{ margin-top:1.4rem; max-width:36ch; }
+</style>
+</head>
+<body>
+<div id="petals"></div>
+
+<main>
+  <section class="page">
+    <p class="eyebrow">It's Official</p>
+    <h1>The date is<br><em>set.</em></h1>
+    <p class="lede">Here's your card, Saniya. Send it back to her so he has it too.</p>
+
+    <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="downloadBtn" type="button">Download the Card</button>
+      <button class="btn btn-ghost" id="shareBtn" type="button">Share It With Her</button>
+    </div>
+    <p class="hint share-note">Save the image, then send it his way — it's how he'll know exactly where and when to show up.</p>
+  </section>
+</main>
+
+<footer class="site">Made for one person, and one person only</footer>
+
+<script src="petals.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const venue = params.get('venue') || 'A place of your choosing';
+  const note = params.get('note') || '';
+  const rawDate = params.get('date');
+  const rawTime = params.get('time');
+
+  function formatDate(iso){
+    if(!iso) return 'A date to be decided';
+    const parts = iso.split('-').map(Number);
+    if(parts.length !== 3) return iso;
+    const d = new Date(parts[0], parts[1]-1, parts[2]);
+    if(isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  }
+  function formatTime(t){
+    if(!t) return 'A time to be decided';
+    const [h, m] = t.split(':').map(Number);
+    if(isNaN(h)) return t;
+    const period = h >= 12 ? 'PM' : 'AM';
+    const hour12 = ((h % 12) || 12);
+    return `${hour12}:${String(m).padStart(2,'0')} ${period}`;
+  }
+
+  const dateStr = formatDate(rawDate);
+  const timeStr = formatTime(rawTime);
+
+  const canvas = document.getElementById('cardCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  function wrapText(text, maxWidth, font){
+    ctx.font = font;
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for(const word of words){
+      const test = line ? line + ' ' + word : word;
+      if(ctx.measureText(test).width > maxWidth && line){
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if(line) lines.push(line);
+    return lines;
+  }
+
+  function draw(){
+    // background
+    const bg = ctx.createRadialGradient(W/2, H*0.25, 80, W/2, H*0.6, H*0.9);
+    bg.addColorStop(0, '#3a0f1c');
+    bg.addColorStop(1, '#150609');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // outer border
+    ctx.strokeStyle = 'rgba(211,171,106,0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(46, 46, W-92, H-92);
+
+    // corner flourishes
+    ctx.strokeStyle = 'rgba(211,171,106,0.8)';
+    ctx.lineWidth = 2;
+    const corner = 36;
+    [[46,46,1,1],[W-46,46,-1,1],[46,H-46,1,-1],[W-46,H-46,-1,-1]].forEach(([x,y,dx,dy])=>{
+      ctx.beginPath();
+      ctx.moveTo(x, y + corner*dy*0);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + corner*dx, y);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + corner*dy);
+      ctx.stroke();
+    });
+
+    // wax seal circle
+    const sealX = W/2, sealY = 210, sealR = 70;
+    const sealGrad = ctx.createRadialGradient(sealX-20, sealY-25, 10, sealX, sealY, sealR);
+    sealGrad.addColorStop(0, '#c8536b');
+    sealGrad.addColorStop(0.55, '#5c1220');
+    sealGrad.addColorStop(1, '#2c0912');
+    ctx.beginPath();
+    ctx.arc(sealX, sealY, sealR, 0, Math.PI*2);
+    ctx.fillStyle = sealGrad;
+    ctx.fill();
+    ctx.font = '54px serif';
+    ctx.fillStyle = '#f1ddb0';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('\u2764', sealX, sealY + 6);
+
+    ctx.textBaseline = 'alphabetic';
+
+    // eyebrow
+    ctx.font = '600 22px Cinzel, serif';
+    ctx.fillStyle = '#d3ab6a';
+    ctx.textAlign = 'center';
+    ctx.save();
+    ctx.font = '600 20px Cinzel, serif';
+    letterSpacedText('SHE SAID YES', W/2, 330, 6, '#d3ab6a', '600 20px Cinzel, serif');
+    ctx.restore();
+
+    // name
+    ctx.font = '110px Parisienne, cursive';
+    ctx.fillStyle = '#f8ece0';
+    ctx.fillText('Saniya', W/2, 440);
+
+    // divider ribbon
+    ctx.strokeStyle = 'rgba(200,83,107,0.7)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W/2 - 90, 470);
+    ctx.bezierCurveTo(W/2-30, 450, W/2+30, 490, W/2+90, 470);
+    ctx.stroke();
+
+    // details block
+    const detailStartY = 590;
+    const rowGap = 118;
+    const details = [
+      ['DATE', dateStr],
+      ['TIME', timeStr],
+      ['VENUE', venue]
+    ];
+
+    details.forEach(([label, value], i)=>{
+      const y = detailStartY + i*rowGap;
+      letterSpacedText(label, W/2, y, 5, '#d3ab6a', '600 22px Cinzel, serif');
+      const lines = wrapText(value, W-220, '38px "Cormorant Garamond", serif');
+      ctx.font = '38px "Cormorant Garamond", serif';
+      ctx.fillStyle = '#f8ece0';
+      ctx.textAlign = 'center';
+      lines.forEach((ln, li)=>{
+        ctx.fillText(ln, W/2, y + 44 + li*44);
+      });
+    });
+
+    // note
+    if(note){
+      const noteY = detailStartY + 3*rowGap + 40;
+      ctx.font = 'italic 30px "Cormorant Garamond", serif';
+      ctx.fillStyle = '#d8c3b4';
+      const noteLines = wrapText('"' + note + '"', W-260, 'italic 30px "Cormorant Garamond", serif');
+      noteLines.forEach((ln, li)=>{
+        ctx.fillText(ln, W/2, noteY + li*38);
+      });
+    }
+
+    // footer
+    ctx.font = '600 18px Cinzel, serif';
+    ctx.fillStyle = 'rgba(216,195,180,0.6)';
+    letterSpacedText('MADE FOR ONE PERSON, AND ONE PERSON ONLY', W/2, H-90, 3, 'rgba(216,195,180,0.6)', '600 16px Cinzel, serif');
+  }
+
+  function letterSpacedText(text, centerX, y, spacing, color, font){
+    ctx.font = font;
+    ctx.fillStyle = color;
+    const widths = [...text].map(ch => ctx.measureText(ch).width + spacing);
+    const total = widths.reduce((a,b)=>a+b, 0) - spacing;
+    let x = centerX - total/2;
+    ctx.textAlign = 'left';
+    [...text].forEach((ch, i)=>{
+      ctx.fillText(ch, x, y);
+      x += widths[i];
+    });
+    ctx.textAlign = 'center';
+  }
+
+  // wait for fonts before drawing so custom typefaces render correctly
+  if(document.fonts && document.fonts.ready){
+    Promise.all([
+      document.fonts.load('110px Parisienne'),
+      document.fonts.load('600 20px Cinzel'),
+      document.fonts.load('38px "Cormorant Garamond"'),
+      document.fonts.load('italic 30px "Cormorant Garamond"')
+    ]).then(draw).catch(draw);
+  } else {
+    draw();
+  }
+
+  // download
+  document.getElementById('downloadBtn').addEventListener('click', function(){
+    canvas.toBlob(function(blob){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Saniya-said-yes.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  });
+
+  // share
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    canvas.toBlob(async function(blob){
+      const file = new File([blob], 'aleesha-said-yes.png', { type: 'image/png' });
+      if(navigator.canShare && navigator.canShare({ files: [file] })){
+        try{
+          await navigator.share({
+            files: [file],
+            title: 'Our date is set',
+            text: `${dateStr}, ${timeStr}, ${venue}`
+          });
+        }catch(err){
+          // user cancelled share — no action needed
+        }
+      } else {
+        document.getElementById('downloadBtn').click();
+        alert('Sharing isn\'t supported on this browser — the card has been downloaded instead. Send it to him from your gallery.');
+      }
+    }, 'image/png');
+  });
+</script>
+</body>
+</html>

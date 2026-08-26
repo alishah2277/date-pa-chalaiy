@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Question for Saniya</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="petals"></div>
+
+<main>
+  <section class="page">
+    <p class="eyebrow">No Turning Back Now</p>
+    <h1>Saniya,<br>will you go<br>out with me?</h1>
+    <p class="lede">No plans yet &mdash; that part's yours to choose. I just need to know I'm spending it with you.</p>
+
+    <div class="choices" id="choices">
+      <a href="details.html" class="btn btn-primary" id="yesBtn">Yes, I'm yours</a>
+      <button class="btn btn-ghost" id="noBtn" type="button">Let me think&hellip;</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site">Page three of four</footer>
+
+<script src="petals.js"></script>
+<script>
+  const noBtn = document.getElementById('noBtn');
+  const choices = document.getElementById('choices');
+  let dodgeCount = 0;
+  const lines = [
+    "Let me think…",
+    "Still thinking…",
+    "Nearly convinced…",
+    "You're smiling, aren't you",
+    "Fine — say yes then"
+  ];
+  function dodge(){
+    const rect = choices.getBoundingClientRect();
+    const maxX = Math.max(40, rect.width - noBtn.offsetWidth - 12);
+    const x = (Math.random()*maxX) - maxX/2;
+    const y = (Math.random()*80) - 40;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    dodgeCount = Math.min(dodgeCount+1, lines.length-1);
+    noBtn.textContent = lines[dodgeCount];
+  }
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', function(e){ e.preventDefault(); dodge(); });
+  noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); dodge(); }, {passive:false});
+</script>
+</body>
+</html>
